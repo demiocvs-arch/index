@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Customer Promo Eligibility</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #f9f9f9;
+      margin: 40px;
+      color: #333;
+    }
+
+    h1 {
+      text-align: center;
+      color: #004080;
+      margin-bottom: 30px;
+    }
+
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      max-width: 1000px;
+      margin: 0 auto;
+      background-color: #fff;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    }
+
+    th, td {
+      border: 1px solid #004080;
+      padding: 10px;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      background-color: #004080;
+      color: #fff;
+      font-size: 16px;
+    }
+
+    td input, td select {
+      width: 100%;
+      padding: 6px;
+      font-size: 14px;
+      box-sizing: border-box;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+    }
+
+    td input[readonly] {
+      background-color: #e9ecef;
+      color: #333;
+    }
+
+    td select {
+      background-color: #fff;
+    }
+
+    .label-row td {
+      font-weight: bold;
+      background-color: #f2f2f2;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+<h1>Customer Promo Eligibility Calculator</h1>
+
+<table>
+  <tr class="label-row">
+    <td>1st Promo Applied</td>
+    <td>Today's Date</td>
+    <td>Promo Taker Y/N</td>
+    <td>Eligibility Date</td>
+    <td>Eligible Y/N</td>
+  </tr>
+
+  <tr>
+    <td><input type="date" id="firstPromo" onchange="calculateEligibility()"></td>
+    <td><input type="text" id="today" readonly></td>
+    <td>
+      <select id="promoTaker" onchange="calculateEligibility()">
+        <option value="No">No</option>
+        <option value="Yes">Yes</option>
+      </select>
+    </td>
+    <td><input type="text" id="eligibilityDate" readonly></td>
+    <td><input type="text" id="eligible" readonly></td>
+  </tr>
+</table>
+
+<script>
+  // Format date as MM/DD/YYYY
+  function formatDate(date) {
+    const mm = String(date.getMonth() + 1).padStart(2, '0');
+    const dd = String(date.getDate()).padStart(2, '0');
+    const yyyy = date.getFullYear();
+    return `${mm}/${dd}/${yyyy}`;
+  }
+
+  // Populate today's date automatically
+  const todayInput = document.getElementById('today');
+  const today = new Date();
+  todayInput.value = formatDate(today);
+
+  function calculateEligibility() {
+    const firstPromoVal = document.getElementById('firstPromo').value;
+    const promoTaker = document.getElementById('promoTaker').value;
+    const eligibilityDateInput = document.getElementById('eligibilityDate');
+    const eligibleInput = document.getElementById('eligible');
+
+    if (!firstPromoVal) {
+      eligibilityDateInput.value = '';
+      eligibleInput.value = '';
+      return;
+    }
+
+    // Parse first promo date from YYYY-MM-DD format
+    const parts = firstPromoVal.split('-'); 
+    if (parts.length !== 3) return; // Invalid date
+    const firstPromoDate = new Date(parts[0], parts[1]-1, parts[2]);
+
+    // Eligibility = 1 year after first promo
+    const eligibilityDate = new Date(firstPromoDate);
+    eligibilityDate.setFullYear(eligibilityDate.getFullYear() + 1);
+    eligibilityDateInput.value = formatDate(eligibilityDate);
+
+    // Determine eligibility
+    const todayParts = todayInput.value.split('/');
+    const todayDate = new Date(todayParts[2], todayParts[0]-1, todayParts[1]);
+    eligibleInput.value = (todayDate >= eligibilityDate && promoTaker === 'No') ? 'Yes' : 'No';
+  }
+
+  // Run calculation on load
+  calculateEligibility();
+</script>
+
+</body>
+</html>
